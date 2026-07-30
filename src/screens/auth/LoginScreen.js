@@ -1,12 +1,20 @@
-import { View, Text, TextInput, TouchableOpacity, Image } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, Image, Alert } from "react-native";
 import { useState } from "react";
-
+import { login } from "../../services/authService";
 import styles from "../../styles/LoginStyles";
 
 export default function LoginScreen({ navigation }) {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const handleLogin = async () => {
+  try {
+    await login(email, password);
+    // No navigation.navigate("Home")
+  } catch (error) {
+    Alert.alert("Error", error.message);
+  }
+};
 
   return (
 
@@ -42,13 +50,11 @@ export default function LoginScreen({ navigation }) {
         onChangeText={setPassword}
       />
 
-      <TouchableOpacity 
-      style={styles.button}
-      onPress={() => navigation.navigate("Home")}
+      <TouchableOpacity
+        style={styles.button}
+        onPress={handleLogin}
       >
-        <Text style={styles.buttonText}>
-          Iniciar sesión
-        </Text>
+        <Text style={styles.buttonText}>Iniciar sesión</Text>
       </TouchableOpacity>
 
       <TouchableOpacity

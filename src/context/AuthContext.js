@@ -1,42 +1,56 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "../firebase/firebase";
+import { auth, db } from "../firebase/firebase";
+import { doc, getDoc } from "firebase/firestore";
 
 const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
 
-    const [user, setUser] = useState(null);
-    const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
+  useEffect(() => {
 
-        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
 
-            setUser(currentUser);
-            setLoading(false);
+      if (currentUser) {
 
-        });
+        const snapshot = await getDoc(
+          doc(db, "users", currentUser.uid)
+        );
 
-        return unsubscribe;
+        setProfile(snapshot.data());
 
-    }, []);
+      } else {
 
-    return (
+        setProfile(null);
 
-        <AuthContext.Provider
-            value={{
-                user,
-                loading
-            }}
-        >
-            {children}
-        </AuthContext.Provider>
+      }
 
-    );
+      setUser(currentUser);
+      setLoading(false);
 
+    });
+
+    return unsubscribe;
+
+  }, []);
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        profile,
+        loading,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {
-    return useContext(AuthContext);
+  return useContext(AuthContext);
 }

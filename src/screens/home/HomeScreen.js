@@ -5,9 +5,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../../context/AuthContext";
 import { logout } from "../../services/authService";
 import { getPlaces } from "../../services/placesService";
-
+import { useNavigation } from "@react-navigation/native";
 import PlaceCard from "../../components/PlaceCard";
-
 import styles from "../../styles/HomeStyles";
 
 export default function HomeScreen() {
@@ -17,6 +16,7 @@ export default function HomeScreen() {
   const [filteredPlaces, setFilteredPlaces] = useState([]);
   const [search, setSearch] = useState("");
   const { profile } = useAuth();
+  const navigation = useNavigation();
 
   useEffect(() => {
     loadPlaces();
@@ -234,7 +234,11 @@ export default function HomeScreen() {
 
           <PlaceCard
             place={item}
-            onPress={() => console.log(item.name)}
+            onPress={() =>
+              navigation.navigate("PlaceDetail", {
+                place: item,
+              })
+            }
           />
 
         )}

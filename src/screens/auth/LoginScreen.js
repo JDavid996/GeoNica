@@ -34,7 +34,7 @@ export default function LoginScreen({ navigation }) {
       </Text>
 
       <TextInput
-        placeholder="Correo electrónico"
+        placeholder="Usuario / Correo electrónico"
         style={styles.input}
         keyboardType="email-address"
         autoCapitalize="none"
@@ -61,7 +61,7 @@ export default function LoginScreen({ navigation }) {
         onPress={() => navigation.navigate("Register")}
       >
         <Text style={styles.register}>
-          ¿No tienes cuenta? Crear una cuenta
+          ¿No tienes cuenta? Regístrate aquí
         </Text>
       </TouchableOpacity>
 

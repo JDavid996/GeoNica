@@ -18,7 +18,8 @@ export default StyleSheet.create({
     },
 
     title:{
-        fontSize:34,
+        fontFamily: "CHOLE",
+        fontSize:40,
         fontWeight:"bold",
         color:"#2c412d"
     },

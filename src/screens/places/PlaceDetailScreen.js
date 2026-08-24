@@ -6,6 +6,12 @@ import {
   ScrollView,
   Linking,
 } from "react-native";
+import { useEffect, useState } from "react";
+import { useAuth } from "../../context/AuthContext";
+import {
+  getFavorites,
+  toggleFavorite,
+} from "../../services/favoritesService";
 
 import { Ionicons } from "@expo/vector-icons";
 import MapView, { Marker } from "react-native-maps";
@@ -15,9 +21,75 @@ import styles from "../../styles/PlaceDetailStyles";
 export default function PlaceDetailScreen({ route, navigation }) {
 
   const { place } = route.params;
-
+  const { user } = useAuth();
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [favoriteLoading, setFavoriteLoading] = useState(false);
   const latitude = Number(place.latitude);
   const longitude = Number(place.longitude);
+
+  useEffect(() => {
+
+    const loadFavoriteStatus = async () => {
+
+      if (!user || !place?.id) {
+        return;
+      }
+
+      try {
+
+        const favorites = await getFavorites(user.uid);
+
+        setIsFavorite(
+          favorites.includes(place.id)
+        );
+
+      } catch (error) {
+
+        console.log(
+          "Error cargando favoritos:",
+          error
+        );
+
+      }
+
+    };
+
+    loadFavoriteStatus();
+
+  }, [user, place]);
+
+  const handleFavorite = async () => {
+
+    if (!user || !place?.id || favoriteLoading) {
+      return;
+    }
+
+    try {
+
+      setFavoriteLoading(true);
+
+      await toggleFavorite(
+        user.uid,
+        place.id,
+        isFavorite
+      );
+
+      setIsFavorite(!isFavorite);
+
+    } catch (error) {
+
+      console.log(
+        "Error actualizando favorito:",
+        error
+      );
+
+    } finally {
+
+      setFavoriteLoading(false);
+
+    }
+
+  };
 
   const openMaps = async () => {
 
@@ -70,14 +142,14 @@ export default function PlaceDetailScreen({ route, navigation }) {
 
           <TouchableOpacity
             style={styles.favoriteButton}
+            onPress={handleFavorite}
+            disabled={favoriteLoading}
           >
-
             <Ionicons
-              name="heart-outline"
+              name={isFavorite ? "heart" : "heart-outline"}
               size={25}
-              color="#FFFFFF"
+              color={isFavorite ? "#FF4D67" : "#FFFFFF"}
             />
-
           </TouchableOpacity>
 
         </View>
